@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Signup with Confirm Password</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; max-width: 500px; }
+        .form-group { margin: 15px 0; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 4px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+        .password-match { color: green; font-size: 12px; }
+        .password-no-match { color: red; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🔐 Create Account</h1>
+    <p>Join ShopVibe and start shopping today</p>
+    
+    <form id="signupForm">
+        <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="John Doe" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="you@example.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="••••••••" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="confirmPassword">Confirm Password</label>
+            <input type="password" id="confirmPassword" placeholder="••••••••" required>
+            <div id="passwordMatch"></div>
+        </div>
+        
+        <button type="submit">Create Account</button>
+    </form>
+    
+    <div id="result"></div>
+    
+    <p>Already have an account? <a href="#" onclick="testLogin()">Login</a></p>
+
+    <script>
+      
+        document.getElementById('confirmPassword').addEventListener('input', function() {
+            const password = document.getElementById('password').value;
+            const confirmPassword = this.value;
+            const matchDiv = document.getElementById('passwordMatch');
+            
+            if (confirmPassword === '') {
+                matchDiv.innerHTML = '';
+            } else if (password === confirmPassword) {
+                matchDiv.innerHTML = '<span class="password-match">✓ Passwords match</span>';
+            } else {
+                matchDiv.innerHTML = '<span class="password-no-match">✗ Passwords do not match</span>';
+            }
+        });
+        
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Client-side validation
+            if (password !== confirmPassword) {
+                showResult({ error: " Passwords do not match" }, false);
+                return;
+            }
+            
+            if (password.length < 6) {
+                showResult({ error: " Password must be at least 6 characters long" }, false);
+                return;
+            }
+            
+            try {
+                console.log('Creating account for:', email);
+                
+                const response = await fetch(`${process.env.API_BASE_URL}/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email, password, confirmPassword })
+                });
+                
+                const data = await response.json();
+                console.log('Registration response:', data);
+                
+                if (response.ok) {
+                    showResult({
+                        success: " Account created successfully!",
+                        message: "Welcome to ShopVibe!",
+                        user: data.user
+                    }, true);
+                    
+                    // Clear form
+                    document.getElementById('signupForm').reset();
+                    document.getElementById('passwordMatch').innerHTML = '';
+                    
+                } else {
+                    showResult({
+                        error: " Registration failed",
+                        message: data.message
+                    }, false);
+                }
+            } catch (error) {
+                console.error('Registration error:', error);
+                showResult({ 
+                    error: " Cannot connect to server", 
+                    details: "Make sure your backend is running on port 5000"
+                }, false);
+            }
+        });
+        
+        function showResult(data, isSuccess) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = `result ${isSuccess ? 'success' : 'error'}`;
+            resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+        
+        function testLogin() {
+            alert('Login functionality - use the existing login page');
+        }
+    </script>
+</body>
+</html>

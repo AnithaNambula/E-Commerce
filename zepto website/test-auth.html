@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Authentication</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        div { margin: 10px 0; }
+        input { padding: 8px; margin: 5px; width: 200px; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; padding: 10px; background: #f8f9fa; border: 1px solid #dee2e6; }
+        .success { background: #d4edda !important; border-color: #c3e6cb !important; }
+        .error { background: #f8d7da !important; border-color: #f5c6cb !important; }
+    </style>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    
+    <h2>🔐 Login User (Use these credentials)</h2>
+    <div>
+        <input type="email" id="loginEmail" placeholder="Email" value="john@example.com">
+        <input type="password" id="loginPassword" placeholder="Password" value="password123">
+        <button onclick="login()">Login</button>
+    </div>
+    
+    <h2>👥 Alternative Login</h2>
+    <div>
+        <input type="email" id="loginEmail2" placeholder="Email" value="admin@test.com">
+        <input type="password" id="loginPassword2" placeholder="Password" value="admin123">
+        <button onclick="login2()">Login as Admin</button>
+    </div>
+    
+    <h2>📋 Check All Users</h2>
+    <div>
+        <button onclick="getUsers()">Get All Users</button>
+    </div>
+    
+    <div id="result"></div>
+
+    <script>
+        function showResult(data, isSuccess = true) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = isSuccess ? 'success' : 'error';
+            resultDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+        
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                console.log('Attempting login with:', { email, password });
+                
+                const response = await fetch(`${process.env.API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                console.log('Login response:', data);
+                
+                if (response.ok) {
+                    showResult(data, true);
+                } else {
+                    showResult(data, false);
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showResult({ error: error.message }, false);
+            }
+        }
+        
+        async function login2() {
+            const email = document.getElementById('loginEmail2').value;
+            const password = document.getElementById('loginPassword2').value;
+            
+            try {
+                const response = await fetch(`${process.env.API_BASE_URL}/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showResult(data, true);
+                } else {
+                    showResult(data, false);
+                }
+            } catch (error) {
+                showResult({ error: error.message }, false);
+            }
+        }
+        
+        async function getUsers() {
+            try {
+                const response = await fetch(`${process.env.API_BASE_URL}/users`);
+                const data = await response.json();
+                showResult(data, true);
+            } catch (error) {
+                showResult({ error: error.message }, false);
+            }
+        }
+    </script>
+</body>
+</html>
